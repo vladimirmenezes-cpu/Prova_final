@@ -20,21 +20,26 @@ public class ProdutoService {
     private final UsuarioRepositorio usuarioRepositorio;
 
     public ProdutoService(ProdutoRepositorio produtoRepositorio,
-                          MovimentacaoRepositorio movimentacaoRepositorio,
-                          UsuarioRepositorio usuarioRepositorio) {
+        MovimentacaoRepositorio movimentacaoRepositorio,
+        UsuarioRepositorio usuarioRepositorio) {
         this.produtoRepositorio = produtoRepositorio;
         this.movimentacaoRepositorio = movimentacaoRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
     }
 
     @Transactional
-    public Produto salvar(Produto produto) {
-        if (produto.getUsuario() == null) {
-            produto.setUsuario(obterUsuarioAutenticado());
-        }
-        if (produto.getQuantidade() == null) {
-            produto.setQuantidade(0);
-        }
+    public Produto cadastrar(Produto produto) {
+        produto.setIdProduto(null); 
+        produto.setUsuario(obterUsuarioAutenticado()); 
+        return produtoRepositorio.save(produto);
+    }
+
+    @Transactional
+    public Produto alterar(Long id, Produto dados) {
+        Produto produto = buscarPorId(id);
+        produto.setNome(dados.getNome());
+        produto.setPreco(dados.getPreco());
+        produto.setCategoria(dados.getCategoria());
         return produtoRepositorio.save(produto);
     }
 
@@ -55,11 +60,7 @@ public class ProdutoService {
     public void excluir(Long id) {
         Produto produto = buscarPorId(id);
 
-        boolean possuiMovimentacoes = movimentacaoRepositorio.findAll().stream()
-                .anyMatch(m -> m.getProduto() != null
-                        && produto.getIdProduto().equals(m.getProduto().getIdProduto()));
-
-        if (possuiMovimentacoes) {
+        if (movimentacaoRepositorio.existsByProdutoIdProduto(id)) {
             throw new IllegalStateException("Não é possível excluir o produto pois existem movimentações vinculadas a ele.");
         }
 

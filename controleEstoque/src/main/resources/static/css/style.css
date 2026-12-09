@@ -1,0 +1,141 @@
+:root {
+  --cor: #1f4fd8;
+  --cor-escura: #173ba3;
+  --sobre-cor: #fff;
+  --fundo: #f3f5f9;
+  --cartao: #fff;
+  --texto: #1b2430;
+  --suave: #5b6675;
+  --borda: #dde2ea;
+  --ok: #146c43;
+  --ok-fundo: #e3f4ea;
+  --erro: #a61b2b;
+  --erro-fundo: #fbe7ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor: #6f93ff;
+    --cor-escura: #9bb3ff;
+    --sobre-cor: #0b1220;
+    --fundo: #12161d;
+    --cartao: #1b212b;
+    --texto: #e8ecf2;
+    --suave: #9aa6b6;
+    --borda: #2c3542;
+    --ok: #7fe0a8;
+    --ok-fundo: #14301f;
+    --erro: #ff9aa6;
+    --erro-fundo: #3a1a20;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+h1, h2 { line-height: 1.2; margin: 0 0 16px; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+a { color: var(--cor); }
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 16px;
+  background: var(--cartao);
+  border-bottom: 1px solid var(--borda);
+}
+.menu a {
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  color: var(--texto);
+}
+.menu a:hover { background: var(--fundo); }
+.menu a.ativo { background: var(--cor); color: var(--sobre-cor); }
+.menu-usuario { margin-left: auto; display: flex; align-items: center; gap: 12px; color: var(--suave); }
+
+.container { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+.cartao {
+  background: var(--cartao);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+label { display: block; margin: 0 0 4px; font-weight: 600; font-size: .9rem; }
+input, select {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--borda);
+  border-radius: 6px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+input:focus-visible, select:focus-visible, .botao:focus-visible, a:focus-visible {
+  outline: 2px solid var(--cor);
+  outline-offset: 2px;
+}
+input[readonly] { opacity: .65; cursor: not-allowed; }
+.dica { margin: 4px 0 0; font-size: .85rem; color: var(--suave); }
+.grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.barra { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-top: 16px; }
+.barra .campo { flex: 1 1 220px; }
+
+.botao {
+  padding: 9px 16px;
+  border: 1px solid var(--cor);
+  border-radius: 6px;
+  background: var(--cor);
+  color: var(--sobre-cor);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.botao:hover { background: var(--cor-escura); border-color: var(--cor-escura); }
+.botao-sec { background: transparent; color: var(--cor); }
+.botao-sec:hover { background: var(--fundo); color: var(--cor-escura); }
+.botao-perigo { background: transparent; border-color: var(--erro); color: var(--erro); }
+.botao-perigo:hover { background: var(--erro-fundo); border-color: var(--erro); color: var(--erro); }
+.botao[hidden] { display: none; }
+
+.alerta { margin: 0 0 16px; padding: 10px 14px; border-radius: 6px; border: 1px solid transparent; }
+.alerta:empty { display: none; }
+.alerta-sucesso { background: var(--ok-fundo); color: var(--ok); border-color: var(--ok); }
+.alerta-erro { background: var(--erro-fundo); color: var(--erro); border-color: var(--erro); }
+
+.tabela-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); }
+td.acoes { display: flex; gap: 6px; }
+td.acoes .botao { padding: 4px 10px; font-size: .85rem; }
+td.vazio { text-align: center; color: var(--suave); white-space: normal; }
+.etiqueta { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.etiqueta-entrada { background: var(--ok-fundo); color: var(--ok); }
+.etiqueta-saida { background: var(--erro-fundo); color: var(--erro); }
+
+.atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.atalho { display: block; text-decoration: none; color: var(--texto); margin: 0; }
+.atalho:hover { border-color: var(--cor); }
+.atalho strong { display: block; color: var(--cor); margin-bottom: 4px; }
+.atalho span { color: var(--suave); font-size: .9rem; }
+
+.pagina-login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login { width: 100%; max-width: 380px; margin: 0; }
+.login form > * + * { margin-top: 14px; }
+.login p { margin: 18px 0 0; text-align: center; }
+
+@media (max-width: 600px) {
+  .menu-usuario { margin-left: 0; width: 100%; }
+}

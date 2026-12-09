@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Histórico | Controle de Estoque</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <nav id="menu" class="menu" aria-label="Navegação principal"></nav>
+
+  <main class="container">
+    <h1>Histórico de movimentações</h1>
+    <div id="mensagem" role="status" aria-live="polite"></div>
+
+    <section class="cartao">
+      <div class="tabela-wrap">
+        <table id="tabela">
+          <thead>
+            <tr><th>Data e hora</th><th>Produto</th><th>Tipo</th><th>Quantidade</th><th>Usuário</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+  <script src="js/historico.js"></script>
+</body>
+</html>

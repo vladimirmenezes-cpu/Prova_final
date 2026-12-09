@@ -19,6 +19,7 @@ public class UsuarioController {
     @PostMapping
     public ResponseEntity<?> cadastrar(@Valid @RequestBody Usuario usuario) {
         try {
+            usuario.setIdUsuario(null); 
             Usuario salvo = usuarioService.salvar(usuario);
             return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
         } catch (RuntimeException e) {

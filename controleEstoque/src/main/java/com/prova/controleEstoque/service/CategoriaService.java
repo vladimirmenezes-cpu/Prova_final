@@ -5,7 +5,6 @@ import com.prova.controleEstoque.repository.CategoriaRepositorio;
 import com.prova.controleEstoque.repository.ProdutoRepositorio;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 
 @Service
@@ -15,7 +14,7 @@ public class CategoriaService {
     private final ProdutoRepositorio produtoRepositorio;
 
     public CategoriaService(CategoriaRepositorio categoriaRepositorio,
-                            ProdutoRepositorio produtoRepositorio) {
+        ProdutoRepositorio produtoRepositorio) {
         this.categoriaRepositorio = categoriaRepositorio;
         this.produtoRepositorio = produtoRepositorio;
     }
@@ -42,11 +41,7 @@ public class CategoriaService {
     public void excluir(Long id) {
         Categoria categoria = buscarPorId(id);
 
-        boolean possuiProdutos = produtoRepositorio.findAll().stream()
-                .anyMatch(p -> p.getCategoria() != null
-                        && categoria.getIdCategoria().equals(p.getCategoria().getIdCategoria()));
-
-        if (possuiProdutos) {
+        if (produtoRepositorio.existsByCategoriaIdCategoria(id)) {
             throw new IllegalStateException("Não é possível excluir a categoria pois existem produtos associados a ela.");
         }
 

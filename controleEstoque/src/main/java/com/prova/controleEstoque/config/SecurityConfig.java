@@ -1,15 +1,18 @@
 package com.prova.controleEstoque.config;
-import org.springframework.security.core.userdetails.User;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 import com.prova.controleEstoque.repository.UsuarioRepositorio;
 
@@ -27,13 +30,14 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // Libera arquivos estáticos e telas públicas
                 .requestMatchers("/login.html", "/cadastro.html", "/css/**", "/js/**").permitAll()
-                // Libera o endpoint de cadastro de novo usuário
                 .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
-                // Qualquer outra rota exige login
                 .anyRequest().authenticated()
             )
+            .exceptionHandling(e -> e.defaultAuthenticationEntryPointFor(
+                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                request -> request.getRequestURI().startsWith("/api/")
+            ))
             .formLogin(form -> form
                 .loginPage("/login.html")
                 .loginProcessingUrl("/login")

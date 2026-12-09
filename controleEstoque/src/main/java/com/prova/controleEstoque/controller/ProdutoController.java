@@ -37,7 +37,7 @@ public class ProdutoController {
     @PostMapping
     public ResponseEntity<?> cadastrar(@Valid @RequestBody Produto produto) {
         try {
-            Produto salvo = produtoService.salvar(produto);
+            Produto salvo = produtoService.cadastrar(produto);
             return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
@@ -47,9 +47,7 @@ public class ProdutoController {
     @PutMapping("/{id}")
     public ResponseEntity<?> atualizar(@PathVariable Long id, @Valid @RequestBody Produto produto) {
         try {
-            produtoService.buscarPorId(id);
-            produto.setIdProduto(id);
-            return ResponseEntity.ok(produtoService.salvar(produto));
+            return ResponseEntity.ok(produtoService.alterar(id, produto));
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }

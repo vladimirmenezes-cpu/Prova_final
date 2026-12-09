@@ -1,5 +1,4 @@
 package com.prova.controleEstoque.service;
-
 import com.prova.controleEstoque.model.Movimentacao;
 import com.prova.controleEstoque.model.Produto;
 import com.prova.controleEstoque.model.TipoMovimentacao;
@@ -11,7 +10,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -23,8 +21,8 @@ public class MovimentacaoService {
     private final UsuarioRepositorio usuarioRepositorio;
 
     public MovimentacaoService(MovimentacaoRepositorio movimentacaoRepositorio,
-                               ProdutoRepositorio produtoRepositorio,
-                               UsuarioRepositorio usuarioRepositorio) {
+        ProdutoRepositorio produtoRepositorio,
+        UsuarioRepositorio usuarioRepositorio) {
         this.movimentacaoRepositorio = movimentacaoRepositorio;
         this.produtoRepositorio = produtoRepositorio;
         this.usuarioRepositorio = usuarioRepositorio;
@@ -57,10 +55,8 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("Tipo de movimentação inválido.");
         }
 
-        if (movimentacao.getUsuario() == null) {
-            movimentacao.setUsuario(obterUsuarioAutenticado());
-        }
-
+        movimentacao.setIdMovimentacao(null); 
+        movimentacao.setUsuario(obterUsuarioAutenticado()); 
         movimentacao.setProduto(produto);
         movimentacao.setDataHora(LocalDateTime.now());
 

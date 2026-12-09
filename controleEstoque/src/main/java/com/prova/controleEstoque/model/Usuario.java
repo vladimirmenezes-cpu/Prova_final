@@ -21,17 +21,17 @@ public class Usuario {
     @Column(name = "id_usuario")
     private Long idUsuario;
 
-    @NotBlank(message = "O nome é obrigatório")
-    @Size(max = 100, message = "O nome deve ter no máximo 100 caracteres")
+    @NotBlank(message = "O nome é obrigatório!")
     @Column(name = "nome", nullable = false, length = 100)
     private String nome;
 
-    @NotBlank(message = "O login é obrigatório")
-    @Size(max = 50, message = "O login deve ter no máximo 50 caracteres")
+    @NotBlank(message = "O login é obrigatório!")
+    @Size(max = 50, message = "O login deve ter no máximo 50 caracteres!")
     @Column(name = "login", nullable = false, unique = true, length = 50)
     private String login;
 
-    @NotBlank(message = "A senha é obrigatória")
+    @NotBlank(message = "A senha é obrigatória!")
+    @Size (min =6, message = "A senha deve ter no mínimo 6 caracteres! ")
     @Column(name = "senha", nullable = false, length = 100)
     private String senha;
 
