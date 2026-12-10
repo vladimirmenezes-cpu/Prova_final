@@ -55,8 +55,3 @@ CREATE TABLE movimentacoes (
 ) ENGINE=InnoDB;
 
 CREATE INDEX idx_movimentacoes_data ON movimentacoes (data_hora);
-
-INSERT INTO categorias (nome, descricao) VALUES
-    ('Eletrônicos', 'Computadores, periféricos e acessórios'),
-    ('Papelaria',   'Material de escritório'),
-    ('Limpeza',     'Produtos de limpeza e higiene');
