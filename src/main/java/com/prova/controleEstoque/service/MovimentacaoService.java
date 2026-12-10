@@ -1,31 +1,26 @@
 package com.prova.controleEstoque.service;
+
 import com.prova.controleEstoque.model.Movimentacao;
 import com.prova.controleEstoque.model.Produto;
 import com.prova.controleEstoque.model.TipoMovimentacao;
-import com.prova.controleEstoque.model.Usuario;
 import com.prova.controleEstoque.repository.MovimentacaoRepositorio;
 import com.prova.controleEstoque.repository.ProdutoRepositorio;
-import com.prova.controleEstoque.repository.UsuarioRepositorio;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
-
 @Service
 public class MovimentacaoService {
-
     private final MovimentacaoRepositorio movimentacaoRepositorio;
     private final ProdutoRepositorio produtoRepositorio;
-    private final UsuarioRepositorio usuarioRepositorio;
+    private final UsuarioService usuarioService;
 
     public MovimentacaoService(MovimentacaoRepositorio movimentacaoRepositorio,
         ProdutoRepositorio produtoRepositorio,
-        UsuarioRepositorio usuarioRepositorio) {
+        UsuarioService usuarioService) {
         this.movimentacaoRepositorio = movimentacaoRepositorio;
         this.produtoRepositorio = produtoRepositorio;
-        this.usuarioRepositorio = usuarioRepositorio;
+        this.usuarioService = usuarioService;
     }
 
     @Transactional
@@ -38,7 +33,7 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("Produto inválido para movimentação.");
         }
 
-        Produto produto = produtoRepositorio.findById(movimentacao.getProduto().getIdProduto())
+        Produto produto = produtoRepositorio.buscarParaAtualizar(movimentacao.getProduto().getIdProduto())
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado."));
 
         int estoqueAtual = produto.getQuantidade() != null ? produto.getQuantidade() : 0;
@@ -55,8 +50,8 @@ public class MovimentacaoService {
             throw new IllegalArgumentException("Tipo de movimentação inválido.");
         }
 
-        movimentacao.setIdMovimentacao(null); 
-        movimentacao.setUsuario(obterUsuarioAutenticado()); 
+        movimentacao.setIdMovimentacao(null);
+        movimentacao.setUsuario(usuarioService.usuarioLogado());
         movimentacao.setProduto(produto);
         movimentacao.setDataHora(LocalDateTime.now());
 
@@ -66,14 +61,5 @@ public class MovimentacaoService {
 
     public List<Movimentacao> listarHistorico() {
         return movimentacaoRepositorio.findAllByOrderByDataHoraDesc();
-    }
-
-    private Usuario obterUsuarioAutenticado() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new IllegalStateException("Nenhum usuário autenticado encontrado.");
-        }
-        return usuarioRepositorio.findByLogin(auth.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário autenticado não encontrado no banco."));
     }
 }

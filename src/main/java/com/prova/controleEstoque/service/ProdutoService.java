@@ -1,37 +1,51 @@
 package com.prova.controleEstoque.service;
 
+import com.prova.controleEstoque.model.Categoria;
+import com.prova.controleEstoque.model.Movimentacao;
 import com.prova.controleEstoque.model.Produto;
-import com.prova.controleEstoque.model.Usuario;
+import com.prova.controleEstoque.model.TipoMovimentacao;
+import com.prova.controleEstoque.repository.CategoriaRepositorio;
 import com.prova.controleEstoque.repository.MovimentacaoRepositorio;
 import com.prova.controleEstoque.repository.ProdutoRepositorio;
-import com.prova.controleEstoque.repository.UsuarioRepositorio;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import java.time.LocalDateTime;
 import java.util.List;
-
 @Service
 public class ProdutoService {
-
     private final ProdutoRepositorio produtoRepositorio;
     private final MovimentacaoRepositorio movimentacaoRepositorio;
-    private final UsuarioRepositorio usuarioRepositorio;
+    private final CategoriaRepositorio categoriaRepositorio;
+    private final UsuarioService usuarioService;
 
     public ProdutoService(ProdutoRepositorio produtoRepositorio,
         MovimentacaoRepositorio movimentacaoRepositorio,
-        UsuarioRepositorio usuarioRepositorio) {
+        CategoriaRepositorio categoriaRepositorio,
+        UsuarioService usuarioService) {
         this.produtoRepositorio = produtoRepositorio;
         this.movimentacaoRepositorio = movimentacaoRepositorio;
-        this.usuarioRepositorio = usuarioRepositorio;
+        this.categoriaRepositorio = categoriaRepositorio;
+        this.usuarioService = usuarioService;
     }
 
     @Transactional
     public Produto cadastrar(Produto produto) {
-        produto.setIdProduto(null); 
-        produto.setUsuario(obterUsuarioAutenticado()); 
-        return produtoRepositorio.save(produto);
+        int inicial = produto.getQuantidade() == null ? 0 : produto.getQuantidade();
+        produto.setIdProduto(null);
+        produto.setCategoria(buscarCategoria(produto.getCategoria()));
+        produto.setUsuario(usuarioService.usuarioLogado());
+        Produto salvo = produtoRepositorio.save(produto);
+
+        if (inicial > 0) { // o estoque inicial entra no histórico como uma ENTRADA
+            Movimentacao m = new Movimentacao();
+            m.setProduto(salvo);
+            m.setUsuario(salvo.getUsuario());
+            m.setTipo(TipoMovimentacao.ENTRADA);
+            m.setQuantidade(inicial);
+            m.setDataHora(LocalDateTime.now());
+            movimentacaoRepositorio.save(m);
+        }
+        return salvo;
     }
 
     @Transactional
@@ -39,7 +53,7 @@ public class ProdutoService {
         Produto produto = buscarPorId(id);
         produto.setNome(dados.getNome());
         produto.setPreco(dados.getPreco());
-        produto.setCategoria(dados.getCategoria());
+        produto.setCategoria(buscarCategoria(dados.getCategoria()));
         return produtoRepositorio.save(produto);
     }
 
@@ -67,12 +81,11 @@ public class ProdutoService {
         produtoRepositorio.delete(produto);
     }
 
-    private Usuario obterUsuarioAutenticado() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new IllegalStateException("Nenhum usuário autenticado encontrado.");
+    private Categoria buscarCategoria(Categoria c) {
+        if (c == null || c.getIdCategoria() == null) {
+            throw new IllegalArgumentException("Categoria inválida.");
         }
-        return usuarioRepositorio.findByLogin(auth.getName())
-                .orElseThrow(() -> new IllegalArgumentException("Usuário autenticado não encontrado no banco."));
+        return categoriaRepositorio.findById(c.getIdCategoria())
+                .orElseThrow(() -> new IllegalArgumentException("Categoria não encontrada."));
     }
 }
